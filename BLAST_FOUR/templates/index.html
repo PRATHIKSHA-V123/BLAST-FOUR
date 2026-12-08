@@ -3,6 +3,7 @@
     <h1>Blast Four</h1>
     <p class="sub">Connect four discs in a row before your opponent does.</p>
     <a class="btn big" href="{{ url_for('new') }}">▶ Play now</a>
+    <p><audio controls loop src="{{ url_for('static', filename='music.wav') }}"></audio></p>
     <div class="grid">
       <div class="card"><h3>🤖 Player vs AI</h3><p>Pick Easy, Medium or Hard, and choose who starts.</p></div>
       <div class="card"><h3>👥 Two players</h3><p>Both players type their names every game.</p></div>
