@@ -1,5 +1,7 @@
 # 🔴🟡 Blast Four
 
+Deployed link https://blast-four.onrender.com
+
 A colourful Connect Four game you play in your browser, built with Python and Flask. Drop discs, connect four in a row, and beat the AI before it beats you.
 
 ![Blast Four gameplay](docs/game.png)
