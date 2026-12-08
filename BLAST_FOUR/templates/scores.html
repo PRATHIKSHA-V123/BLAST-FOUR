@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block body_class %}cmp{% endblock %}
+{% macro card(title, rows) %}
+<div class="card"><h3>{{ title }}</h3>
+  {% for label, value in rows %}<div class="row"><span>{{ label }}</span><b class="stat">{{ value }}</b></div>{% endfor %}
+</div>
+{% endmacro %}
+{% block main %}
+    <h2>🏆 Your scores</h2>
+    <div class="grid" id="scores">
+      {{ card('🤖 Player vs AI', [('You won', ai.wins), ('AI won', ai.losses), ('Draws', ai.draws)]) }}
+      {{ card('👥 Player 1 vs Player 2', [('Player 1 won', two.p1), ('Player 2 won', two.p2), ('Draws', two.draws)]) }}
+      {{ card('📅 Daily Challenge', [('Days won', daily_wins), ('Today', today)]) }}
+    </div>
+    <h2 style="margin-top:36px">Recent games</h2>
+    <div class="card"><ul id="recent">
+      {% for line in recent %}<li>{{ line }}</li>{% else %}<li>No games yet. Go play one!</li>{% endfor %}
+    </ul></div>
+    {% if confirm %}
+    <p style="margin-top:14px"><b>Delete all saved scores?</b></p>
+    <form method="post" action="{{ url_for('reset_scores') }}">
+      <button class="btn" type="submit">Yes, delete</button>
+      <a class="btn" href="{{ url_for('scores') }}">No</a>
+    </form>
+    {% else %}
+    <p><a class="btn" href="{{ url_for('scores', confirm=1) }}" style="margin-top:14px">🗑 Reset scores</a></p>
+    {% endif %}
+    <h2 style="margin-top:36px">🧠 Alpha-Beta ON vs OFF</h2>
+    <p class="sub">Alpha-Beta pruning lets the AI skip useless moves. Run the test to see how many positions it checks with and without it.</p>
+    <a class="btn big" href="{{ url_for('speed_test') }}">▶ Run test</a>
+    <table id="speed"{% if not speed %} hidden{% endif %}>
+      <tr><th>Depth</th><th>Pruning ON</th><th>Pruning OFF</th></tr>
+      {% for depth, on, off in speed %}<tr><td>{{ depth }}</td><td>{{ on }}</td><td>{{ off }}</td></tr>{% endfor %}
+    </table>
+{% endblock %}

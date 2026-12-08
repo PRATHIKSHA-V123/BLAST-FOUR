@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block body_class %}play{% endblock %}
+{% block head %}{% if active and thinking %}<meta http-equiv="refresh" content="1;url={{ url_for('ai_move') }}">{% endif %}{% endblock %}
+{% block main %}
+{% if not active %}
+    <section id="setup">
+      <h2>Choose how to play</h2>
+      <form method="post" action="{{ url_for('start') }}">
+        <button type="submit" tabindex="-1" style="position:absolute;left:-9999px">Start</button>
+        <input type="hidden" name="mode" value="{{ s.mode }}">
+        <div class="bar">
+          {% for m, label in modes %}
+          <button class="btn mode{% if s.mode == m %} on{% endif %}" formaction="{{ url_for('setup') }}" name="switch" value="{{ m }}">{{ label }}</button>
+          {% endfor %}
+        </div>
+        <p class="sub" id="dailyInfo"{% if s.mode != 'daily' %} hidden{% endif %}>{{ info }}</p>
+        <div class="form">
+          <label>Player 1 name <input type="text" name="name1" maxlength="12" placeholder="Your name" value="{{ s.name1 }}"></label>
+          <label id="name2Row"{% if s.mode != '2p' %} hidden{% endif %}>Player 2 name <input type="text" name="name2" maxlength="12" placeholder="Friend's name" value="{{ s.name2 }}"></label>
+          <label>Player 1 colour <input type="color" name="color1" value="{{ s.color1 }}"></label>
+          <label><span>{{ 'Player 2 colour' if s.mode == '2p' else 'AI colour' }}</span> <input type="color" name="color2" value="{{ s.color2 }}"></label>
+          <label id="levelRow"{% if s.mode != 'ai' %} hidden{% endif %}>AI level
+            <select name="level">
+              {% for lv in ['Easy', 'Medium', 'Hard'] %}<option{% if s.level == lv %} selected{% endif %}>{{ lv }}</option>{% endfor %}
+            </select>
+          </label>
+          <label id="firstRow"{% if s.mode == 'daily' %} hidden{% endif %}>Who starts?
+            <select name="first">
+              {% if s.mode == '2p' %}
+              <option value="1"{% if s.first == 1 %} selected{% endif %}>Player 1</option>
+              <option value="2"{% if s.first == 2 %} selected{% endif %}>Player 2</option>
+              {% else %}
+              <option value="1"{% if s.first == 1 %} selected{% endif %}>You</option>
+              <option value="2"{% if s.first == 2 %} selected{% endif %}>AI</option>
+              {% endif %}
+            </select>
+          </label>
+        </div>
+        <p class="error">{{ error }}</p>
+        <button class="btn big" type="submit">▶ Start game</button>
+      </form>
+    </section>
+{% else %}
+    <section id="game">
+      <div class="bar">
+        <div class="pill{% if not g.over and g.turn == 1 %} turn{% endif %}"><span class="dot" style="background:{{ g.color1 }}"></span>{{ g.names[0] }}</div>
+        <div class="pill{% if not g.over and g.turn == 2 %} turn{% endif %}"><span class="dot" style="background:{{ g.color2 }}"></span>{{ g.names[1] }}</div>
+      </div>
+      <div id="msg">{{ msg }}</div>
+      <div class="board" id="board" style="--c1:{{ g.color1 }}; --c2:{{ g.color2 }}">
+        {% for row in g.board %}{% set r = loop.index0 %}{% for v in row %}{% set c = loop.index0 %}
+        <a class="cell" href="{{ url_for('play', col=c) }}">{% if v %}<div class="disc p{{ v }}{% if last and last.row == r and last.col == c %} drop{% endif %}{% if (r, c) in win_cells %} win{% endif %}"></div>{% endif %}</a>
+        {% endfor %}{% endfor %}
+      </div>
+      <div class="bar">
+        {% if can_undo %}<a class="btn" href="{{ url_for('undo') }}">Undo</a>{% else %}<button class="btn" disabled>Undo</button>{% endif %}
+        {% if can_redo %}<a class="btn" href="{{ url_for('redo') }}">Redo</a>{% else %}<button class="btn" disabled>Redo</button>{% endif %}
+        <a class="btn" href="{{ url_for('back_to_setup') }}">New game</a>
+      </div>
+    </section>
+
+    <div class="modal{% if g.over %} on{% endif %}" id="modal">
+      <div class="box">
+        <h1 id="resultTitle" style="font-size:42px">{{ g.modal[0] if g.modal else '' }}</h1>
+        <p class="sub" id="resultText">{{ g.modal[1] if g.modal else '' }}</p>
+        <a class="btn big" href="{{ url_for('rematch') }}">Rematch</a>
+        <a class="btn big" href="{{ url_for('back_to_setup') }}">New players</a>
+      </div>
+    </div>
+{% endif %}
+{% endblock %}

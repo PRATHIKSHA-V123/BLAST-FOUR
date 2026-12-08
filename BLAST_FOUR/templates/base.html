@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blast Four</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% set colors = ['#ff2d55', '#ffd000', '#00e5ff', '#7cff6b', '#ffffff', '#ff8a3c'] %}
+  <div class="balls">
+    {% for i in range(18) %}<i style="left:{{ i * 5.5 + 2 }}%; --size:{{ 24 + (i * 7) % 46 }}px; --time:{{ 14 + (i * 3) % 14 }}s; --color:{{ colors[i % 6] }}; animation-delay:-{{ i * 2 }}s"></i>{% endfor %}
+  </div>
+  <header>
+    <div class="logo">Blast Four</div>
+    <nav>
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('new') }}">Play</a>
+      <a href="{{ url_for('scores') }}">Scores</a>
+      <a href="{{ url_for('settings') }}">Settings</a>
+      <a class="btn" href="{{ url_for('toggle', what='music') }}">{{ music_label }}</a>
+      <a class="btn" href="{{ url_for('toggle', what='sfx') }}">{{ sound_label }}</a>
+    </nav>
+  </header>
+  <main>
+    {% block main %}{% endblock %}
+  </main>
+</body>
+</html>

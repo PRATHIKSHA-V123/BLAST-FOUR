@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block body_class %}set{% endblock %}
+{% block main %}
+    <h2>⚙️ Sound &amp; Settings</h2>
+    <div class="card">
+      <div class="row"><span><b>🎵 Music</b><br>A calm tune that plays in the background.</span><a class="btn" href="{{ url_for('toggle', what='music') }}">{{ music_toggle }}</a></div>
+      <div class="row"><span><b>🔊 Sound effects</b><br>Short sounds for drops, wins, losses and draws.</span><a class="btn" href="{{ url_for('toggle', what='sfx') }}">{{ sfx_toggle }}</a></div>
+      <form class="row" method="post" action="{{ url_for('volume') }}">
+        <span><b>Music volume</b></span>
+        <span><input type="range" name="volume" min="0" max="1" step="0.05" value="{{ volume }}"> <button class="btn" type="submit">Set</button></span>
+      </form>
+      <div class="row">
+        <span><b>Try a sound</b></span>
+        <span>
+          <a class="btn" href="{{ url_for('try_sound', name='drop') }}">Drop</a>
+          <a class="btn" href="{{ url_for('try_sound', name='win') }}">Win</a>
+          <a class="btn" href="{{ url_for('try_sound', name='lose') }}">Lose</a>
+        </span>
+      </div>
+    </div>
+    <p class="sub">Music is the tune that keeps playing. Sound effects are the short sounds when something happens. Each one has its own ON/OFF.</p>
+{% endblock %}
