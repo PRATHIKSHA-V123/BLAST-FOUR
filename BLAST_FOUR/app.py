@@ -51,7 +51,7 @@ G = LocalProxy(lambda: user_state()["G"])   # current game
 SPEED = []                                  # Alpha-Beta test results
 
 
-# ---------- Music (online = browser plays it, laptop = Sound plays it) ----------
+# ---------- Music + sound (online = browser plays it, laptop = Sound plays it) ----------
 
 ONLINE = bool(os.environ.get("RENDER"))   # True only on Render
 
@@ -60,15 +60,31 @@ def music_is_on():
     return session.get("music", True) if ONLINE else Sound.music_on
 
 
+def sfx_is_on():
+    return session.get("sfx", True) if ONLINE else Sound.sfx_on
+
+
+def play_sfx(name):
+    if ONLINE:
+        if session.get("sfx", True):
+            session["play_sfx"] = name
+    else:
+        Sound.play(name)
+
+
 @app.context_processor
 def top_bar():
     on = music_is_on()
     if ONLINE:
         label = "🎵 Music on" if on else "🔇 Music off"
+        sound_label = "🔊 Sound on" if sfx_is_on() else "🔇 Sound off"
+        sfx_file = session.pop("play_sfx", None)
     else:
         label = Sound.music_btn()
-    return {"music_label": label, "sound_label": Sound.sound_btn(),
-            "play_music": ONLINE and on}
+        sound_label = Sound.sound_btn()
+        sfx_file = None
+    return {"music_label": label, "sound_label": sound_label,
+            "play_music": ONLINE and on, "sfx_file": sfx_file}
 
 
 def back():
@@ -179,7 +195,7 @@ def play_move(col):
         return
     G["history"].append({"row": row, "col": col, "player": G["turn"]})
     G["redo"] = []
-    Sound.play("drop")
+    play_sfx("drop")
     win = E.find_win(board)
     if win or E.is_full(board):
         finish(win)
@@ -275,7 +291,7 @@ def finish(win):
         title, text, sound = "🎉 " + names[0] + " wins!", "You beat the AI.", "win"
     else:
         title, text, sound = "🤖 AI wins!", "Try again, you can do it.", "lose"
-    Sound.play(sound)
+    play_sfx(sound)
     G["modal"] = (title, text)
 
 
@@ -371,8 +387,11 @@ def toggle(what):
         else:
             Sound.set_music(not Sound.music_on)
     elif what == "sfx":
-        Sound.set_sfx(not Sound.sfx_on)
-        Sound.play("click")
+        if ONLINE:
+            session["sfx"] = not session.get("sfx", True)
+        else:
+            Sound.set_sfx(not Sound.sfx_on)
+            Sound.play("click")
     return back()
 
 
