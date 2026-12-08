@@ -51,9 +51,24 @@ G = LocalProxy(lambda: user_state()["G"])   # current game
 SPEED = []                                  # Alpha-Beta test results
 
 
+# ---------- Music (online = browser plays it, laptop = Sound plays it) ----------
+
+ONLINE = bool(os.environ.get("RENDER"))   # True only on Render
+
+
+def music_is_on():
+    return session.get("music", True) if ONLINE else Sound.music_on
+
+
 @app.context_processor
 def top_bar():
-    return {"music_label": Sound.music_btn(), "sound_label": Sound.sound_btn()}
+    on = music_is_on()
+    if ONLINE:
+        label = "🎵 Music on" if on else "🔇 Music off"
+    else:
+        label = Sound.music_btn()
+    return {"music_label": label, "sound_label": Sound.sound_btn(),
+            "play_music": ONLINE and on}
 
 
 def back():
@@ -344,13 +359,17 @@ def speed_test():
 @app.route("/settings")
 def settings():
     return render_template("settings.html", volume=Sound.volume,
-                           music_toggle=Sound.music_toggle(), sfx_toggle=Sound.sfx_toggle())
+                           music_toggle="Music: ON" if music_is_on() else "Music: OFF",
+                           sfx_toggle=Sound.sfx_toggle())
 
 
 @app.route("/toggle/<what>")
 def toggle(what):
     if what == "music":
-        Sound.set_music(not Sound.music_on)
+        if ONLINE:
+            session["music"] = not session.get("music", True)
+        else:
+            Sound.set_music(not Sound.music_on)
     elif what == "sfx":
         Sound.set_sfx(not Sound.sfx_on)
         Sound.play("click")
