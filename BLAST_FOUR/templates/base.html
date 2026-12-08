@@ -26,6 +26,9 @@
   {% if play_music %}
   <audio src="{{ url_for('static', filename='music.mp3') }}" autoplay loop></audio>
   {% endif %}
+  {% if sfx_file %}
+  <audio src="{{ url_for('static', filename=sfx_file ~ '.wav') }}" autoplay></audio>
+  {% endif %}
   <main>
     {% block main %}{% endblock %}
   </main>
