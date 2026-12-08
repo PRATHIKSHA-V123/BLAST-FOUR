@@ -130,7 +130,7 @@ def setup():
     read_setup(request.form)
     S["mode"] = request.form["switch"]
     S["first"] = 1
-    Sound.play("click")
+    play_sfx("click")
     return setup_page()
 
 
@@ -260,7 +260,7 @@ def undo():
             E.remove_disc(G["board"], m["row"], m["col"])
         G["redo"].append(removed)
         G["turn"] = removed[0]["player"]
-        Sound.play("click")
+        play_sfx("click")
     return redirect(url_for("game"))
 
 
@@ -272,7 +272,7 @@ def redo():
             G["board"][m["row"]][m["col"]] = m["player"]
             G["history"].append(m)
         G["turn"] = 3 - group[-1]["player"]
-        Sound.play("click")
+        play_sfx("click")
     return redirect(url_for("game"))
 
 
@@ -404,7 +404,7 @@ def volume():
 @app.route("/sound/<name>")
 def try_sound(name):
     if name in ("drop", "win", "lose"):
-        Sound.play(name)
+        play_sfx(name)
     return back()
 
 
