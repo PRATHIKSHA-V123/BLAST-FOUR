@@ -23,6 +23,9 @@
       <a class="btn" href="{{ url_for('toggle', what='sfx') }}">{{ sound_label }}</a>
     </nav>
   </header>
+  {% if play_music %}
+  <audio src="{{ url_for('static', filename='music.wav') }}" autoplay loop></audio>
+  {% endif %}
   <main>
     {% block main %}{% endblock %}
   </main>
